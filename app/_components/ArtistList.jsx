@@ -21,6 +21,7 @@ import Pagination from "./Pagination";
 import SignIn from "../(route)/(auth)/sign-in/page";
 import ClientRegistration from "../(route)/user-dashboard/registration/page";
 import PayButton from "./PayButton";
+import EnquiryOptions from "./EnquiryOptions";
 import { IndianRupee, MapPin, Music } from "lucide-react";
 import SignUp from "../(route)/(auth)/sign-up/page";
 
@@ -687,139 +688,15 @@ function ArtistList({
                             </p>
                           </div>
 
-                          <div className="flex gap-2">
-                            {/* Free Enquiry Box */}
-                            <div
-                              onClick={() => setEnquiryOption("free")}
-                              className={`cursor-pointer p-2 w-full rounded-lg border border-gray-300 ${
-                                enquiryOption === "free"
-                                  ? "bg-primary text-white"
-                                  : "bg-gray-50"
-                              }`}
-                            >
-                              <h3 className="font-semibold text-lg mb-2">
-                                General Enquiry
-                              </h3>
-                              <ul className="text-gray-700">
-                                <li
-                                  className={`flex items-center text-sm whitespace-nowrap ${
-                                    enquiryOption === "free"
-                                      ? "bg-primary text-white"
-                                      : "bg-gray-50"
-                                  }`}
-                                >
-                                  <span className="mr-2">✔️</span> Basic Enquiry
-                                  Management
-                                </li>
-                                <li
-                                  className={`flex items-center text-sm whitespace-nowrap ${
-                                    enquiryOption === "free"
-                                      ? "bg-primary text-white"
-                                      : "bg-gray-50"
-                                  }`}
-                                >
-                                  <span className="mr-2">✔️</span> Free
-                                  Consultation
-                                </li>
-                                <li
-                                  className={`flex items-center text-sm whitespace-nowrap ${
-                                    enquiryOption === "free"
-                                      ? "bg-primary text-white"
-                                      : "bg-gray-50"
-                                  }`}
-                                >
-                                  <span className="mr-2">✔️</span> Standard
-                                  Service Time
-                                </li>
-                                <li
-                                  className={`flex items-center text-sm whitespace-nowrap ${
-                                    enquiryOption === "free"
-                                      ? "bg-primary text-white"
-                                      : "bg-gray-50"
-                                  }`}
-                                >
-                                  <span className="mr-2">❌</span> General Event
-                                  Assistance
-                                </li>
-                              </ul>
-                              <p className="font-bold my-2 text-lg">
-                                Fees: ₹0/-
-                              </p>
-                            </div>
-
-                            {/* Chargeable Enquiry Box */}
-                            <div
-                              onClick={() => setEnquiryOption("premium")}
-                              className={`cursor-pointer p-2 w-full rounded-lg border border-gray-300 ${
-                                enquiryOption === "premium"
-                                  ? "bg-primary text-white"
-                                  : "bg-gray-50"
-                              }`}
-                            >
-                              <h3 className="font-semibold text-lg mb-2">
-                                Premium Enquiry
-                              </h3>
-                              <ul className="text-gray-700">
-                                <li
-                                  className={`flex items-center text-sm whitespace-nowrap ${
-                                    enquiryOption === "premium"
-                                      ? "bg-primary text-white"
-                                      : "bg-gray-50"
-                                  }`}
-                                >
-                                  <span className="mr-2">✔️</span> Prioritize
-                                  Enquiries
-                                </li>
-                                <li
-                                  className={`flex items-center text-sm whitespace-nowrap ${
-                                    enquiryOption === "premium"
-                                      ? "bg-primary text-white"
-                                      : "bg-gray-50"
-                                  }`}
-                                >
-                                  <span className="mr-2">✔️</span> Avoid SPAM
-                                  Enquiries
-                                </li>
-                                <li
-                                  className={`flex items-center text-sm whitespace-nowrap ${
-                                    enquiryOption === "premium"
-                                      ? "bg-primary text-white"
-                                      : "bg-gray-50"
-                                  }`}
-                                >
-                                  <span className="mr-2">✔️</span> Fast Service
-                                </li>
-                                <li
-                                  className={`flex items-center text-sm whitespace-nowrap ${
-                                    enquiryOption === "premium"
-                                      ? "bg-primary text-white"
-                                      : "bg-gray-50"
-                                  }`}
-                                >
-                                  <span className="mr-2">✔️</span> Dedicated
-                                  Artist Manager
-                                </li>
-                                <li
-                                  className={`flex items-center text-sm whitespace-nowrap ${
-                                    enquiryOption === "premium"
-                                      ? "bg-primary text-white"
-                                      : "bg-gray-50"
-                                  }`}
-                                >
-                                  <span className="mr-2">✔️</span> Customized
-                                  Solutions
-                                </li>
-                              </ul>
-                              <p className="font-bold my-2 text-lg">
-                                Fees: ₹
-                                {Number(currentBudget.replace(/,/g, "")) >
-                                1000000
-                                  ? "99"
-                                  : "49"}
-                                /-
-                              </p>
-                            </div>
-                          </div>
+                          <EnquiryOptions
+                            enquiryOption={enquiryOption}
+                            setEnquiryOption={setEnquiryOption}
+                            premiumFee={
+                              Number(currentBudget.replace(/,/g, "")) > 1000000
+                                ? 99
+                                : 49
+                            }
+                          />
                         </div>
                       )}
 

@@ -2,7 +2,6 @@
 
 import { Button } from "@/components/ui/button";
 import { useEffect, useRef, useState } from "react";
-import SendEnquiry from "./SendEnquiry";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { formatToIndianNumber } from "@/lib/utils";
 import Script from "next/script";
@@ -13,7 +12,10 @@ import SignUp from "../(route)/(auth)/sign-up/page";
 import ClientRegistration from "../(route)/user-dashboard/registration/page";
 import axios from "axios";
 import PayButton from "./PayButton";
-import Link from "next/link";
+import EnquiryOptions from "./EnquiryOptions";
+import useAuth from "@/lib/hook";
+import toast from "react-hot-toast";
+import { emailArtistEnquiry } from "@/lib/emailArtistEnquiry";
 
 const Sidebar = ({
   artist,
@@ -25,7 +27,6 @@ const Sidebar = ({
   collegeBudget,
   singerCumGuitaristBudget,
   ticketingConcertBudget,
-  showBooking,
   selectedEventType,
   selectedEventDate,
   eventLocation,
@@ -43,6 +44,8 @@ const Sidebar = ({
   const [showModal, setShowModal] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [client, setClient] = useState(null);
+  const [enquiryOption, setEnquiryOption] = useState("");
+  const isAuthenticated = useAuth();
 
   const getClient = async () => {
     try {
@@ -137,6 +140,49 @@ const Sidebar = ({
     }
   };
 
+  // Free enquiry: save it and email the artist (same as the home page).
+  const sendDataEnquiry = async () => {
+    if (!currentArtistId) return;
+
+    emailArtistEnquiry({
+      linkid: currentArtistId,
+      name: client?.name,
+      email: client?.email,
+      contact: client?.contact,
+      eventType,
+      eventDate,
+      location,
+      budget: currentBudget,
+    });
+
+    try {
+      await axios.post(
+        `${process.env.NEXT_PUBLIC_API}/data-entry`,
+        {
+          linkid: currentArtistId,
+          contact: client?.contact,
+          selectedLocation: location,
+          selectedEventType: eventType,
+          selectedDate: eventDate
+            ? eventDate.toLocaleDateString("en-GB", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+              })
+            : "",
+          budget: currentBudget,
+          paymentDone: false,
+        },
+        { withCredentials: true }
+      );
+      handleModalClose();
+      toast.success("Enquiry sent successfully!");
+    } catch (error) {
+      console.error("Error submitting form:", error);
+      toast.error("Could not send enquiry. Please try again.");
+    }
+  };
+
   const handleEventTypeSelect = (item) => {
     setEventType(item);
     setStep(2);
@@ -220,6 +266,7 @@ const Sidebar = ({
     setStep(1);
     setCurrentArtistId(null);
     setCurrentBudget(""); // Reset current budget
+    setEnquiryOption("");
   };
 
   return (
@@ -408,29 +455,12 @@ const Sidebar = ({
             </div>
           )}
           <div className="text-center">
-            {showBooking ? (
-              <Link
-                className="w-full"
-                href={`/book/${artist.linkid}?name=${sessionStorage?.getItem(
-                  "name"
-                )}&event=${sessionStorage?.getItem(
-                  "event"
-                )}&location=${sessionStorage?.getItem(
-                  "location"
-                )}&date=${sessionStorage?.getItem("date")}`}
-              >
-                <button className="bg-[#FD4B3E] p-2 px-3 border-[1px] border-primary text-white rounded-md w-full text-center text-[14px] cursor-pointer hover:bg-primary hover:text-white">
-                  Book Now
-                </button>
-              </Link>
-            ) : (
-              <Button
-                className="rounded-3xl bg-gradient-to-r from-[#FA5252] to-[#DD2476] py-3 px-6 text-slate-50 inline-flex items-center gap-2 text-md"
-                onClick={() => handleSendEnquiryClick(artist)}
-              >
-                Send Enquiry
-              </Button>
-            )}
+            <Button
+              className="rounded-3xl bg-gradient-to-r from-[#FA5252] to-[#DD2476] py-3 px-6 text-slate-50 inline-flex items-center gap-2 text-md"
+              onClick={() => handleSendEnquiryClick(artist)}
+            >
+              Send Enquiry
+            </Button>
           </div>
         </div>
       </div>
@@ -566,8 +596,8 @@ const Sidebar = ({
                   </p>
                   <p className="text-gray-700">
                     <strong>Event Date:</strong>{" "}
-                    {eventDate || selectedDate
-                      ? (eventDate || selectedDate).toLocaleDateString(
+                    {eventDate
+                      ? eventDate.toLocaleDateString(
                           "en-GB",
                           {
                             day: "2-digit",
@@ -586,23 +616,13 @@ const Sidebar = ({
                   </p>
                 </div>
 
-                <div className="p-4 bg-gray-50 border border-gray-200 rounded-lg">
-                  <h2 className="text-primary font-semibold mb-4">
-                    Why Pay ₹
-                    {Number(currentBudget.replace(/,/g, "")) > 1000000 ? (
-                      <span>99</span>
-                    ) : (
-                      <span>49</span>
-                    )}{" "}
-                    as Enquiry Charges?
-                  </h2>
-                  <ul className="list-disc list-inside text-gray-800 font-medium mb-2">
-                    <li>Prioritize Enquiries</li>
-                    <li>Avoid SPAM Enquiries</li>
-                    <li>Fast Service</li>
-                    <li>Dedicated Artist Manager</li>
-                  </ul>
-                </div>
+                <EnquiryOptions
+                  enquiryOption={enquiryOption}
+                  setEnquiryOption={setEnquiryOption}
+                  premiumFee={
+                    Number(currentBudget.replace(/,/g, "")) > 1000000 ? 99 : 49
+                  }
+                />
               </div>
             )}
             <div className="flex justify-between w-full mt-4">
@@ -629,31 +649,23 @@ const Sidebar = ({
                 </button>
               )}
               {step === 6 &&
-                (Number(currentBudget.replace(/,/g, "")) > 1000000 ? (
+                (enquiryOption === "free" ? (
+                  <Button onClick={() => sendDataEnquiry()}>Send Enquiry</Button>
+                ) : enquiryOption === "premium" ? (
                   <PayButton
-                    amount={99}
-                    name={client.name}
-                    email={client.email}
-                    contact={client.contact}
+                    amount={
+                      Number(currentBudget.replace(/,/g, "")) > 1000000 ? 99 : 49
+                    }
+                    name={client?.name}
+                    email={client?.email}
+                    contact={client?.contact}
                     linkid={currentArtistId}
                     eventType={eventType}
                     eventDate={eventDate}
                     location={location}
                     budget={currentBudget}
                   />
-                ) : (
-                  <PayButton
-                    amount={49}
-                    name={client.name}
-                    email={client.email}
-                    contact={client.contact}
-                    linkid={currentArtistId}
-                    eventType={eventType}
-                    eventDate={eventDate}
-                    location={location}
-                    budget={currentBudget}
-                  />
-                ))}
+                ) : null)}
             </div>
           </div>
         </Modal>

@@ -1,5 +1,7 @@
 import Artist from "@/models/Artist";
 import { connectToDB } from "@/app/_utils/mongodb";
+import { toPublicArtist } from "@/lib/contactVisibility";
+import { escapeRegex } from "@/lib/escapeRegex";
 
 export async function GET(req) {
   const { searchParams } = new URL(req.url); // Extract search params from the request URL
@@ -22,14 +24,14 @@ export async function GET(req) {
       feature: "Featured House Party Artists",
       showGigsar: "live",
       location: {
-        $regex: new RegExp(location, "i"), // Case-insensitive search
+        $regex: new RegExp(escapeRegex(location), "i"), // Case-insensitive search
       },
       busyDates: {
         $ne: normalizedDate, // Ensure the busyDates array does not include the selected date
       },
     }).or([
-      { location: { $regex: new RegExp(location.split(" ")[0], "i") } }, // First word of the location
-      { location: { $regex: new RegExp(location, "i") } }, // Full location match
+      { location: { $regex: new RegExp(escapeRegex(location.split(" ")[0]), "i") } }, // First word of the location
+      { location: { $regex: new RegExp(escapeRegex(location), "i") } }, // Full location match
     ]);
 
     if (artists.length === 0) {
@@ -45,7 +47,7 @@ export async function GET(req) {
     }
 
     // Return a successful response with the list of artists
-    return new Response(JSON.stringify(artists), {
+    return new Response(JSON.stringify(artists.map(toPublicArtist)), {
       status: 200,
       headers: { "Content-Type": "application/json" },
     });

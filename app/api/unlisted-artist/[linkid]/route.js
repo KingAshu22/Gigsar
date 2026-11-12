@@ -1,5 +1,6 @@
 import Artist from "@/models/Artist";
 import { connectToDB } from "@/app/_utils/mongodb";
+import { toPublicArtist } from "@/lib/contactVisibility";
 
 export async function GET(req, { params }) {
   const { linkid } = params; // Get the linkid from params
@@ -18,7 +19,7 @@ export async function GET(req, { params }) {
     }
 
     // Return a successful response with the artist data
-    return new Response(JSON.stringify(artist), {
+    return new Response(JSON.stringify(toPublicArtist(artist)), {
       status: 200,
       headers: { "Content-Type": "application/json" },
     });

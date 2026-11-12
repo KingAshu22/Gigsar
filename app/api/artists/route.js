@@ -1,4 +1,5 @@
 import { connectToDB } from "@/app/_utils/mongodb";
+import { escapeRegex } from "@/lib/escapeRegex";
 import Artist from "@/models/Artist";
 
 export async function GET(req) {
@@ -33,7 +34,7 @@ export async function GET(req) {
     }
 
     query.genre = {
-      $regex: filters.selectedGenre.map((genre) => genre.trim()).join("|"),
+      $regex: filters.selectedGenre.map((genre) => escapeRegex(genre.trim())).join("|"),
       $options: "i",
     };
 
@@ -43,7 +44,7 @@ export async function GET(req) {
 
     if (filters.selectedEventType !== "All Event Types") {
       query.eventsType = {
-        $regex: new RegExp(filters.selectedEventType, "i"),
+        $regex: new RegExp(escapeRegex(filters.selectedEventType), "i"),
       };
     }
 
@@ -52,7 +53,7 @@ export async function GET(req) {
     }
 
     if (filters.searchQuery) {
-      query.name = { $regex: filters.searchQuery, $options: "i" };
+      query.name = { $regex: escapeRegex(filters.searchQuery), $options: "i" };
     }
 
     if (filters.selectedDate) {

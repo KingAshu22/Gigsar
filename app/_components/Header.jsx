@@ -91,7 +91,9 @@ const Header = () => {
     return () => clearInterval(intervalId);
   }, []); // Pass an empty array as the second argument
 
-  const handleSignOut = useCallback(() => {
+  const handleSignOut = useCallback(async () => {
+    // Clear the server session cookie first; localStorage is only a UI hint.
+    await fetch("/api/session", { method: "DELETE" }).catch(() => {});
     localStorage.removeItem("mobile");
     localStorage.removeItem("authExpiry");
     window.dispatchEvent(new Event("storage")); // Trigger storage event manually
